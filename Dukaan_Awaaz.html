@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dukaan Awaaz</title>
+<style>
+:root{--bg:#fffbea;--ink:#111;--card:#fff;--line:#222;--red:#c62828;--grn:#1b7a2f;--acc:#e65100;--mut:#555;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111;--ink:#fff;--card:#1e1e1e;--line:#ddd;--red:#ff7b7b;--grn:#5fd97a;--acc:#ff9a45;--mut:#bbb;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111;--ink:#fff;--card:#1e1e1e;--line:#ddd;--red:#ff7b7b;--grn:#5fd97a;--acc:#ff9a45;--mut:#bbb;color-scheme:dark}
+*{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:600 20px/1.3 "Noto Sans Devanagari",system-ui,sans-serif;display:flex;flex-direction:column}
+main{flex:1;overflow:auto;padding:8px 12px}
+header{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.b{font:inherit;min-height:56px;padding:10px 16px;border:3px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
+.sm{min-height:44px;font-size:16px;padding:6px 12px}.sel{background:var(--acc);color:#fff;border-color:var(--acc)}
+.yes{background:#1b7a2f;color:#fff;border-color:#1b7a2f;flex:1}.no{background:#c62828;color:#fff;border-color:#c62828;flex:1}
+.top{position:sticky;top:0;z-index:5;background:var(--bg)}
+#says{font-size:22px;color:var(--mut);min-height:30px;padding:4px 0}
+#card{display:none;background:var(--card);border:3px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+#ban{display:none;background:var(--red);color:#fff;border-radius:10px;padding:8px;margin-bottom:8px;font-size:17px}
+.q{font-size:34px}.amt{font-size:56px;line-height:1.1}.row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.c{color:var(--red)}.p{color:var(--grn)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:8px 12px}.box b{display:block;font-size:34px}
+h2{font-size:18px;color:var(--mut);margin:14px 0 4px}
+.r{display:flex;justify-content:space-between;font-size:26px;padding:4px 0;border-bottom:1px solid var(--mut)}.r.s{font-size:20px}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.kp .b{font-size:28px}
+footer{height:46dvh;min-height:270px;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding-bottom:env(safe-area-inset-bottom,0px);border-top:3px solid var(--line)}
+#lab{font-size:24px}#tx{font-size:26px;text-align:center;min-height:36px;padding:0 10px}
+#mic{width:min(50vw,28dvh);aspect-ratio:1;border-radius:50%;border:none;background:var(--acc);color:#fff;font-size:64px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#mic.on{animation:pu 1s infinite}
+@keyframes pu{0%{box-shadow:0 0 0 0 rgba(230,81,0,.7)}100%{box-shadow:0 0 0 38px rgba(230,81,0,0)}}
+#login{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column;justify-content:center;gap:12px;padding:24px max(20px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));padding-top:max(24px,env(safe-area-inset-top,0px));overflow:auto}
+#login .t{font-size:36px;text-align:center}#login .s{font-size:18px;color:var(--mut);text-align:center;margin-bottom:6px}
+#login label{font-size:18px;color:var(--mut)}#login input{width:100%;font:inherit;font-size:24px;min-height:60px;padding:8px 14px;border:3px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
+#lerr{display:none;background:var(--red);color:#fff;border-radius:10px;padding:8px 10px;font-size:17px}
+#login .go{background:var(--acc);color:#fff;border-color:var(--acc);font-size:24px;margin-top:6px}
+#who{font-size:16px;color:var(--mut);align-self:center}
+#undo button{background:var(--acc);color:#fff;border-color:var(--acc)}
+</style></head><body>
+<div id="login"><div class="t">🎙️ Dukaan Awaaz</div><div class="s">Apna naam aur mobile number likhein</div>
+ <div id="lerr"></div>
+ <div><label for="lu">Naam / User name</label><input id="lu" autocomplete="name" enterkeyhint="next" maxlength="40" placeholder="Jaise: Ramesh Kumar"></div>
+ <div><label for="lm">Mobile number</label><input id="lm" type="tel" inputmode="numeric" autocomplete="tel" enterkeyhint="go" maxlength="20" placeholder="10 anko ka number"></div>
+ <button class="b go" id="lgo">Aage badhein ➤</button></div>
+<main>
+ <header><span id="lg"></span><button class="b sm" onclick="demo()">▶ Demo</button><button class="b sm" onclick="keypad()">⌨ Keypad</button><span id="who"></span><button class="b sm" onclick="logout()">Logout</button></header>
+ <div class="row" style="margin:0 0 8px"><input id="ti" class="b" style="flex:1;min-width:0;font-size:18px" placeholder="Ya yahan likhein: Ramesh ko 150 ka udhaar" enterkeyhint="send" autocomplete="off"><button class="b" onclick="sendT()">➤</button></div><div id="ch" class="row" style="margin:0 0 8px"></div><div class="top"><div id="ban"></div><div id="says"></div><div id="card"></div><div id="undo"></div></div>
+ <div class="stats"><div class="box">Aaj udhaar diya<b id="cr" class="c"></b></div><div class="box">Aaj mila<b id="pa" class="p"></b></div></div>
+ <h2>Sabse zyada baaki</h2><div id="deb"></div>
+ <h2>Khata</h2><div id="led"></div>
+</main>
+<footer><div id="lab"></div><div id="tx"></div><button id="mic" aria-label="Mic">🎙️</button></footer>
+<script>
+/* ===== Dukaan Awaaz prototype: all data lives in memory ===== */
+const $=s=>document.querySelector(s);
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const LANGS={hing:'Hinglish',hi:'हिन्दी',ta:'தமிழ்',mr:'मराठी'};
+let user=null,L='hing',st={ph:'idle',p:null,fails:0},rec=null,listening=false,offline=false,demoT=null,undoT=null,t0=0;
+
+/* ---- Spoken replies. Missing keys fall back to Hinglish (spoken with hi-IN). ---- */
+const D=a=>[...String(a)].join(', ');
+const S={
+hing:{code:'hi-IN',listen:'Sun raha hoon',tap:'Mic dabayein, phir bolein',retry:'Thoda dobara bolein, awaaz saaf nahi aayi',who:'Kiska?',amt:'Kitne rupaye?',c:'udhaar',p:'jama',
+ conf:(n,a,t)=>`${n}, ${a} rupaye, ${t}. Theek hai?`,strict:(n,a,t)=>`Dhyaan se. ${n}, ${D(a)} rupaye, ${t}. Pakka theek hai?`,
+ saved:(n,b)=>`Ho gaya. ${n} ka total ${b} rupaye baaki hai.`,bal:(n,b)=>b>0?`${n} ka ${b} rupaye baaki hai.`:`${n} ka kuch baaki nahi hai.`,
+ sum:(c,p,t)=>`Aaj ${c} rupaye udhaar diya, ${p} rupaye mile. Kul baaki ${t} rupaye.`,ask:(a,b)=>`${a} ya ${b}?`,undo:'Wapas kar diya.',none:'Wapas karne ko kuch nahi hai.',
+ huh:'Samajh nahi aaya. Aise bolein: Ramesh ko 150 ka udhaar.',fix:'Theek hai. Kya sahi hai? Bolein, jaise 250 ya Rakesh.',redo:'Chhod diya. Dobara bolein.',
+ msg:(n,b)=>`Namaste ${n}, aapka ₹${b} baaki hai. Suvidha se de dijiyega. Dhanyawaad 🙏`,rem:'Yaad dilane ka message taiyaar hai.'},
+hi:{code:'hi-IN',listen:'सुन रहा हूँ',tap:'माइक दबाएं, फिर बोलें',retry:'थोड़ा दोबारा बोलिए, आवाज़ साफ़ नहीं आई',who:'किसका?',amt:'कितने रुपये?',c:'उधार',p:'जमा',
+ conf:(n,a,t)=>`${n}, ${a} रुपये, ${t}। ठीक है?`,strict:(n,a,t)=>`ध्यान से। ${n}, ${D(a)} रुपये, ${t}। पक्का ठीक है?`,
+ saved:(n,b)=>`हो गया। ${n} का कुल ${b} रुपये बाकी है।`,bal:(n,b)=>b>0?`${n} का ${b} रुपये बाकी है।`:`${n} का कुछ बाकी नहीं है।`,
+ sum:(c,p,t)=>`आज ${c} रुपये उधार दिया, ${p} रुपये मिले। कुल बाकी ${t} रुपये।`,ask:(a,b)=>`${a} या ${b}?`,undo:'वापस कर दिया।',none:'वापस करने को कुछ नहीं है।',
+ huh:'समझ नहीं आया। ऐसे बोलिए: रमेश को 150 का उधार।',fix:'ठीक है। क्या सही है? बोलिए, जैसे 250 या राकेश।',redo:'छोड़ दिया। दोबारा बोलिए।',
+ msg:(n,b)=>`नमस्ते ${n}, आपका ₹${b} बाकी है। सुविधा से दे दीजिएगा। धन्यवाद 🙏`,rem:'याद दिलाने का मैसेज तैयार है।'},
+ta:{code:'ta-IN',listen:'கேட்கிறேன்',tap:'மைக்கை அழுத்தி பேசுங்கள்',retry:'மீண்டும் சொல்லுங்கள், குரல் தெளிவாக இல்லை',who:'யாருக்கு?',amt:'எவ்வளவு ரூபாய்?',c:'கடன்',p:'வரவு',
+ conf:(n,a,t)=>`${n}, ${a} ரூபாய், ${t}. சரியா?`,saved:(n,b)=>`முடிந்தது. ${n} இன்னும் ${b} ரூபாய் தர வேண்டும்.`},
+mr:{code:'mr-IN',listen:'ऐकतोय',tap:'माइक दाबा आणि बोला',retry:'पुन्हा सांगा, आवाज स्पष्ट आला नाही',who:'कोणाचे?',amt:'किती रुपये?',c:'उधार',p:'जमा',
+ conf:(n,a,t)=>`${n}, ${a} रुपये, ${t}. बरोबर?`,saved:(n,b)=>`झाले. ${n} चे ${b} रुपये बाकी आहेत.`}
+};
+const T=k=>S[L][k]??S.hing[k], CODE=k=>S[L][k]!==undefined?S[L].code:'hi-IN';
+
+/* ---- Devanagari to Roman (rough), so Hindi-script names match Roman ones ---- */
+const C={क:'k',ख:'kh',ग:'g',घ:'gh',च:'ch',छ:'chh',ज:'j',झ:'jh',ट:'t',ठ:'th',ड:'d',ढ:'dh',ण:'n',त:'t',थ:'th',द:'d',ध:'dh',न:'n',प:'p',फ:'f',ब:'b',भ:'bh',म:'m',य:'y',र:'r',ल:'l',व:'v',श:'sh',ष:'sh',स:'s',ह:'h'};
+const V={अ:'a',आ:'a',इ:'i',ई:'i',उ:'u',ऊ:'u',ए:'e',ऐ:'ai',ओ:'o',औ:'au','ा':'a','ि':'i','ी':'i','ु':'u','ू':'u','े':'e','ै':'ai','ो':'o','ौ':'au','ं':'n','ँ':'n','्':'','़':''};
+function tr(s){let o='';for(let i=0;i<s.length;i++){const c=s[i],n=s[i+1];if(C[c]){o+=C[c];if(!'ािीुूेैोौ़्'.includes(n))o+='a'}else o+=V[c]??c}return o}
+/* Sound skeleton: Sharma = Sarma = शर्मा. Vowels and h dropped. */
+const skel=s=>tr(s).toLowerCase().replace(/\bji\b/g,'').replace(/ph/g,'f').replace(/sh/g,'s').replace(/[wv]/g,'w').replace(/z/g,'j').replace(/c/g,'k').replace(/[^a-z]|[aeiouyh]/g,'');
+function lev(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+const cap=s=>s.trim().replace(/\b\w/g,c=>c.toUpperCase()),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---- Numbers: digits, Hindi/English words, dedh, dhai, sava, paune ---- */
+const nf=s=>s.normalize('NFC');
+const NW={};
+('ek:1 do:2 teen:3 char:4 chaar:4 paanch:5 panch:5 chhe:6 che:6 saat:7 aath:8 nau:9 das:10 gyarah:11 barah:12 terah:13 chaudah:14 pandrah:15 solah:16 satrah:17 atharah:18 unnis:19 bees:20 pachis:25 tees:30 paintees:35 chalis:40 paitalis:45 pachas:50 pachaas:50 pachpan:55 saath:60 painsath:65 sattar:70 pachattar:75 assi:80 pachasi:85 nabbe:90 pachanve:95 dedh:1.5 dhai:2.5 '+
+ 'one:1 two:2 three:3 four:4 five:5 six:6 seven:7 eight:8 nine:9 ten:10 twenty:20 thirty:30 forty:40 fifty:50 sixty:60 seventy:70 eighty:80 ninety:90 '+
+ 'एक:1 दो:2 तीन:3 चार:4 पांच:5 पाँच:5 छह:6 सात:7 आठ:8 नौ:9 दस:10 पंद्रह:15 बीस:20 पच्चीस:25 तीस:30 चालीस:40 पचास:50 साठ:60 सत्तर:70 अस्सी:80 नब्बे:90 डेढ़:1.5 डेढ:1.5 ढाई:2.5').split(' ').forEach(x=>{const[k,v]=x.split(':');NW[nf(k)]=+v});
+const MUL0={sau:100,hundred:100,सौ:100,hazaar:1000,hazar:1000,thousand:1000,हज़ार:1000,हजार:1000,lakh:100000,लाख:100000};
+const MOD0={sava:.25,सवा:.25,paune:-.25,पौने:-.25,sadhe:.5,साढ़े:.5};
+const fixK=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[nf(k),v])),MUL=fixK(MUL0),MOD=fixK(MOD0);
+function amount(toks){
+ const m=toks.join(' ').match(/(\d+)\s*(sau|hundred|सौ|hazaar|hazar|thousand|हज़ार|हजार|lakh|लाख)?/);
+ if(m)return +m[1]*(m[2]?MUL[m[2]]:1);
+ let tot=0,h=0,s=0,mod=0,seen=0,prev='';
+ for(const t of toks){
+  if(t in MOD){mod=MOD[t];seen=1}
+  else if(t in MUL){const k=MUL[t];if(k==100){h=((s||1)+mod)*100;s=0}else{tot+=(((h+s)||1)+mod)*k;h=s=0}mod=0;seen=1}
+  else if(t in NW&&!(t==='do'&&['de','kar','dila','likh','दे','कर','लिख'].includes(prev))){s+=NW[t];seen=1}
+  prev=t}
+ return seen?Math.round(tot+h+s):0}
+const norm=t=>nf(t).toLowerCase().replace(/[०-९]/g,d=>'०१२३४५६७८९'.indexOf(d)).replace(/(\d),(\d)/g,'$1$2').replace(/[^\p{L}\p{M}\p{N}\s]/gu,' ').split(/\s+/).filter(Boolean);
+const nfs=l=>new Set(l.split(' ').map(nf));
+const YES=nfs('haan han haa ha हाँ हां हा theek thik ठीक sahi सही yes ok okay correct ஆம் ஆமா होय बरोबर');
+const NO=nfs('nahi nahin नहीं नही galat गलत no nope cancel இல்லை नाही नको');
+const STOP=nfs('ko ne ka ki ke se ji hai hain aaj mera sab bhi aur tha thi the bolo total balance credit payment paid received udhaar udhar likh dena de diye diya mile jama chuka kitna baaki batao bata hisaab yaad dila wapas kar rupaye rupay rupees rupee rs को ने का की के से जी है हैं आज था थी थे रुपये रुपए रुपया उधार लिख देना दे दिए दिये दिया मिले जमा चुका कितना बाकी बताओ हिसाब याद दिला वापस कर');
+
+/* ---- Data ---- */
+let led=[],cust=[];
+const ensure=n=>{let c=cust.find(c=>c.n===n);if(!c){c={n,k:skel(n)};cust.push(c)}return c};
+const bal=n=>led.filter(e=>e.n===n).reduce((s,e)=>s+(e.t==='c'?e.a:-e.a),0);
+[['Ramesh','c',300],['Sunita ji','c',500],['Sunita ji','p',200],['Sharma ji','c',1200],['Pappu','c',80],['Rakesh','c',150]].forEach(([n,t,a])=>{ensure(n);led.push({n,t,a,ts:Date.now()})});
+
+/* ---- Speech out (waits for the voice to finish before listening again) ---- */
+function say(k,args=[],after){const f=T(k);speak(typeof f==='function'?f(...args):f,CODE(k),after)}
+let spk=0,curU=null,voices=[];  // spk = id of the reply now speaking; an older reply's "then listen" is dropped
+function loadVoices(){try{voices=speechSynthesis.getVoices()||[]}catch(e){}}
+try{loadVoices();speechSynthesis.addEventListener('voiceschanged',loadVoices)}catch(e){}
+function pickVoice(code){const f=v=>v.lang.replace('_','-').toLowerCase(),c=code.toLowerCase();return voices.find(v=>f(v)===c)||voices.find(v=>f(v).split('-')[0]===c.split('-')[0])||null}
+function stopTalk(){spk++;try{speechSynthesis.cancel()}catch(e){}}
+function speak(msg,code,after){
+ $('#says').textContent=msg;
+ try{speechSynthesis.cancel()}catch(e){}
+ const me=++spk;let done=0,tm=0;
+ const go=()=>{if(done)return;done=1;clearTimeout(tm);if(me===spk&&after)setTimeout(()=>{if(me===spk)after()},350)};  // short pause so the mic does not hear the voice
+ const arm=ms=>{clearTimeout(tm);tm=setTimeout(go,ms)};
+ arm(Math.min(12000,3000+msg.length*130));  // safety net if the voice never starts or onend never fires
+ setTimeout(()=>{if(me!==spk)return;  // tiny gap after cancel(): Chrome can drop a speak() made in the same instant
+  try{speechSynthesis.resume();const u=new SpeechSynthesisUtterance(msg);curU=u;  // keep a reference, or Chrome may garbage-collect it and never fire onend
+   u.lang=code;u.rate=.9;const v=pickVoice(code);if(v)u.voice=v;
+   u.onstart=()=>arm(Math.min(12000,1500+msg.length*110));u.onend=go;u.onerror=go;speechSynthesis.speak(u)}catch(e){}},60)}
+function chime(){try{const a=new(window.AudioContext||webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.setValueAtTime(.2,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.4);o.start();o.stop(a.currentTime+.4);setTimeout(()=>a.close(),600)}catch(e){}}
+
+/* ---- Speech in ---- */
+function setL(on){listening=on;$('#mic').classList.toggle('on',on);$('#lab').textContent=on?T('listen'):T('tap')}
+function listen(){
+ if(!user||demoT||blocked||listening)return; if(!SR)return noMic();
+ stopTalk();
+ let got=0,err='';const r=rec=new SR();r.lang=S[L].code;r.interimResults=true;r.maxAlternatives=1;r.continuous=false;
+ r.onstart=()=>setL(1);
+ r.onresult=e=>{const x=e.results[e.results.length-1];$('#tx').textContent=x[0].transcript;if(x.isFinal&&!got){got=1;handle(x[0].transcript,x[0].confidence)}};
+ r.onerror=e=>{err=e.error};
+ r.onend=()=>{listening=false;setL(0);if(got||err==='aborted')return;
+  if(err==='not-allowed'||err==='service-not-allowed'||err==='audio-capture')return noMic();
+  if(err==='network'){offline=true;ban('Network nahi hai. Keypad se likhein, entry ⏳ pending rahegi.');return st.ph==='confirm'?0:keypad()}
+  fail()};
+ listening=true;  // set now, so a second listen() during start-up cannot open a second recogniser
+ try{r.start()}catch(e){listening=false;setL(0)}}
+/* Mic blocked (common inside embedded pages): say so once, keep any open card, and let typing, chips, keypad and Demo carry on */
+let blocked=0;
+function noMic(){blocked=1;ban('Mic ki permission nahi mili. Neeche likh kar bolein, keypad ya ▶ Demo use karein. Mic dobara dabane par phir koshish hogi.');if(st.ph==='idle')keypad()}
+function ban(t){const b=$('#ban');b.textContent=t;b.style.display=t?'block':'none'}
+addEventListener('online',()=>{offline=false;led.forEach(e=>e.pend=0);ban('');render()});
+
+/* Noise rule: empty or low-confidence speech is never guessed on. Two failures bring the keypad. */
+function fail(){
+ st.fails++;
+ if(st.fails>=2){say('retry');return st.ph==='confirm'?0:keypad()}
+ say('retry',[],listen)}
+
+/* ---- Understanding ---- */
+function intent(toks,j){
+ if(/wapas|vapas|undo|वापस|ரத்து|परत/.test(j))return'u';
+ if(/yaad|remind|याद|நினைவு|आठवण/.test(j))return'r';
+ if(/hisaab|hisab|हिसाब|summary|aaj ka|आज का|கணக்கு|हिशेब/.test(j))return's';
+ if(/baaki|baki|बाकी|balance|kitna|कितना|பாக்கி|बॅलन्स/.test(j))return'b';
+ if(/chuka|चुका/.test(j))return'p';
+ if(/udhaar|udhar|उधार|credit|likh|लिख|கடன்|कर्ज/.test(j))return'c';
+ if(/de diye|de diya|दिए|दिये|jama|जमा|mile|मिले|received|paid|payment|செலுத்த|दिले|भरले/.test(j)||toks.includes('ne')||toks.includes('ने'))return'p';
+ return amount(toks)?'c':null}
+function resolve(g,conf,pool){
+ const sc=pool.map(c=>({c,d:Math.min(...g.map(t=>{const k=skel(t),d=k.length?lev(k,c.k):9;return d<=(k.length<3?0:1)?d:9}))})).sort((a,b)=>a.d-b.d);
+ if(!sc.length||sc[0].d>1)return{};
+ const tie=sc.filter(x=>x.d===sc[0].d);
+ if(tie.length>1||(sc[0].d>0&&sc[1]&&sc[1].d<=1&&conf>0&&conf<.8))return{cands:[sc[0].c,(tie[1]||sc[1]).c]};  // sounds alike: ask
+ return{c:sc[0].c}}
+function fillName(toks,conf,allowNew=1){
+ const p=st.p,g=toks.filter(t=>!STOP.has(t)&&!NO.has(t)&&!YES.has(t)&&!(t in NW)&&!(t in MUL)&&!(t in MOD)&&!/^\d+$/.test(t));
+ if(!g.length)return false;
+ const r=resolve(g,conf,st.ph==='choose'?p.cands:cust);
+ if(r.c){p.n=r.c.n;p.cands=null;return true}
+ if(r.cands){p.cands=r.cands;p.n=r.cands[0].n;return true}
+ if(allowNew&&st.ph!=='choose'){p.n=cap(tr(g.join(' ')));p.cands=null;return true}
+ return false}
+
+/* ---- Main turn handler ---- */
+function handle(text,conf){
+ $('#tx').textContent=text||'…';
+ const toks=norm(text||'');
+ if(!toks.length||(conf>0&&conf<.55))return fail();
+ st.fails=0;
+ if(st.ph==='confirm')return onConfirm(toks,conf);
+ if(st.ph==='needName'||st.ph==='choose'){if(!fillName(toks,conf))return fail();return advance()}
+ if(st.ph==='needAmount'){const a=amount(toks);if(!a)return fail();st.p.a=a;return advance()}
+ const it=intent(toks,toks.join(' '));
+ if(it==='u')return undo();
+ if(it==='s')return summary();
+ if(!it)return say('huh',[],listen);
+ st.p={t:it,a:amount(toks),nos:0};fillName(toks,conf);advance()}
+
+/* Decides the next question: name, which-one, amount, or confirm */
+function advance(){
+ const p=st.p;
+ if(!p.n){st.ph='needName';return say('who',[],listen)}
+ if(p.cands){st.ph='choose';card(`<div class="row">${p.cands.map((c,i)=>`<button class="b q" onclick="pick(${i})">${esc(c.n)}</button>`).join('')}</div>`);return say('ask',[p.cands[0].n,p.cands[1].n],listen)}
+ if(p.t==='b'){st.ph='idle';const b=bal(p.n);card(`<div class="q">${esc(p.n)}</div><div class="amt c">₹${b}</div>`);return say('bal',[p.n,b])}
+ if(p.t==='r')return remind(p);
+ if(!p.a){st.ph='needAmount';return say('amt',[],listen)}
+ st.ph='confirm';
+ const es=led.filter(e=>e.n===p.n&&e.t===p.t),avg=es.length>1?es.reduce((s,e)=>s+e.a,0)/es.length:0,strict=p.a>1000||(avg&&p.a>avg*4);
+ card(`<div class="q">${esc(p.n)}</div><div class="amt ${p.t}">₹${p.a}</div><div class="q ${p.t}">${p.t==='c'?'UDHAAR':'JAMA'}</div>`+
+  (strict?`<div class="q">⚠ ${[...String(p.a)].join(' ')}</div>`:'')+
+  `<div class="row"><button class="b yes" onclick="ans(1)">✔ Haan</button><button class="b no" onclick="ans(0)">✘ Nahi</button></div>`);
+ say(strict?'strict':'conf',[p.n,p.a,T(p.t)],listen)}
+const pick=i=>{st.p.n=st.p.cands[i].n;st.p.cands=null;advance()};
+const ans=y=>y?save():onConfirm(['nahi'],1);
+
+/* Confirm step: yes saves; "nahi, 250 tha" or "nahi, Rakesh" fixes only that field */
+function onConfirm(toks,conf){
+ const p=st.p,no=toks.some(t=>NO.has(t)),yes=toks.some(t=>YES.has(t)),a=amount(toks);
+ if(yes&&!no&&!a)return save();
+ let fixed=0;if(a){p.a=a;fixed=1}
+ if(fillName(toks,conf,0))fixed=1;
+ if(fixed)return advance();
+ if(no){if(p.nos++){st.ph='idle';st.p=null;card('');return say('redo')}return say('fix',[],listen)}
+ fail()}
+
+/* ---- Actions ---- */
+function save(){
+ const p=st.p;ensure(p.n);const e={n:p.n,t:p.t,a:p.a,ts:Date.now(),pend:offline};led.push(e);
+ st.ph='idle';st.p=null;card('');chime();render();
+ const b=bal(e.n);say(b>0?'saved':'bal',[e.n,b]);
+ clearInterval(undoT);let s=10;const u=$('#undo');
+ const draw=()=>u.innerHTML=s>0?`<button class="b" onclick="undo()">↩ Wapas (${s})</button>`:'';
+ draw();undoT=setInterval(()=>{s--;draw();if(s<=0)clearInterval(undoT)},1000)}
+function undo(){
+ clearInterval(undoT);$('#undo').innerHTML='';
+ if(!led.length)return say('none');
+ led.pop();render();say('undo')}
+function summary(){
+ const td=new Date().toDateString(),t=led.filter(e=>new Date(e.ts).toDateString()===td),s=ty=>t.filter(e=>e.t===ty).reduce((x,e)=>x+e.a,0);
+ const c=s('c'),p=s('p'),tot=cust.reduce((x,k)=>x+Math.max(0,bal(k.n)),0);
+ card(`<div class="row"><div class="box">Diya<b class="c">₹${c}</b></div><div class="box">Mila<b class="p">₹${p}</b></div><div class="box">Kul baaki<b>₹${tot}</b></div></div>`);
+ say('sum',[c,p,tot])}
+function remind(p){
+ const b=bal(p.n);st.ph='idle';
+ if(b<=0)return say('bal',[p.n,b]);
+ const f=T('msg');st.rem=f(p.n,b);
+ card(`<div class="q" style="font-size:22px">${esc(st.rem)}</div><div class="row"><button class="b" onclick="navigator.clipboard&&navigator.clipboard.writeText(st.rem)">📋 Copy</button><a class="b" style="text-decoration:none" target="_blank" href="https://wa.me/?text=${encodeURIComponent(st.rem)}">WhatsApp</a></div>`);
+ say('rem')}
+
+/* ---- Fallback keypad: tap a customer, type the amount ---- */
+let kp={n:null,a:'',t:'c'},KR=[];
+function keypad(){
+ st.ph='idle';KR=[...new Set(led.slice().reverse().map(e=>e.n))].slice(0,6);
+ card(`<div class="row">${KR.map((n,i)=>`<button class="b sm ${kp.n===n?'sel':''}" onclick="kk('n',${i})">${esc(n)}</button>`).join('')}</div>
+ <div class="amt">₹${kp.a||0}</div>
+ <div class="row"><button class="b sm ${kp.t==='c'?'sel':''}" onclick="kk('t','c')">Udhaar diya</button><button class="b sm ${kp.t==='p'?'sel':''}" onclick="kk('t','p')">Jama mila</button></div>
+ <div class="kp">${[1,2,3,4,5,6,7,8,9,'⌫',0,'▶'].map(k=>`<button class="b" onclick="kk('d','${k}')">${k}</button>`).join('')}</div>`)}
+function kk(w,v){
+ if(w==='n')kp.n=KR[v];else if(w==='t')kp.t=v;
+ else if(v==='⌫')kp.a=kp.a.slice(0,-1);
+ else if(v==='▶'){if(!kp.n||!+kp.a)return;st.p={t:kp.t,n:kp.n,a:+kp.a,nos:0};kp.a='';return advance()}
+ else if(kp.a.length<6)kp.a+=v;
+ keypad()}
+
+/* ---- Home screen ---- */
+function card(h){const c=$('#card');c.innerHTML=h;c.style.display=h?'block':'none'}
+function render(){
+ const td=new Date().toDateString(),t=led.filter(e=>new Date(e.ts).toDateString()===td),s=ty=>t.filter(e=>e.t===ty).reduce((x,e)=>x+e.a,0);
+ $('#cr').textContent='₹'+s('c');$('#pa').textContent='₹'+s('p');
+ $('#deb').innerHTML=cust.map(c=>({n:c.n,b:bal(c.n)})).filter(x=>x.b>0).sort((a,b)=>b.b-a.b).slice(0,5).map(x=>`<div class="r" onclick="remindN(${cust.findIndex(c=>c.n===x.n)})"><span>${esc(x.n)}</span><b>₹${x.b} 🔔</b></div>`).join('')||'—';
+ $('#led').innerHTML=led.slice().reverse().map(e=>`<div class="r s"><span>${esc(e.n)}</span><span class="${e.t}">${e.t==='c'?'+ udhaar':'− jama'} ₹${e.a}${e.pend?' ⏳':''}</span></div>`).join('')}
+
+/* ---- Demo: scripted run, works without a microphone ---- */
+function demo(){
+ clearInterval(demoT);st={ph:'idle',p:null,fails:0};card('');
+ const steps=['Ramesh ko 150 ka udhaar','haan','Ramesh ka kitna baaki hai','Sunita ji ne dedh sau de diye','haan','Aaj ka hisaab batao','Sharma ji ko yaad dila do'];let i=0;
+ const next=()=>{if(i>=steps.length){clearInterval(demoT);demoT=null;return}const s=steps[i++];handle(s,1)};
+ demoT=setInterval(next,5500);next()}
+
+/* ---- Type-to-talk and example phrases: same brain as the mic, so everything works without one ---- */
+const EX=['Ramesh ko 150 ka udhaar','Sunita ji ne 300 de diye','Ramesh ka kitna baaki hai','Aaj ka hisaab batao','Sharma ji ko yaad dila do','Wapas kar do'];
+$('#ch').innerHTML=EX.map((x,i)=>`<button class="b sm" onclick="handle(EX[${i}],1)">${x}</button>`).join('');
+function sendT(){const v=$('#ti').value.trim();if(v){$('#ti').value='';handle(v,1)}}
+$('#ti').onkeydown=e=>{if(e.key==='Enter')sendT()};
+function remindN(i){st.p={t:'r',n:cust[i].n,nos:0};remind(st.p)}  // tap a debtor to get a reminder
+addEventListener('error',e=>ban('Error: '+e.message));
+
+/* ---- Login: name + mobile number. Saved on this device only (no OTP check in this prototype). ---- */
+function showLogin(on){$('#login').style.display=on?'flex':'none';if(on){$('#lerr').style.display='none';setTimeout(()=>$('#lu').focus(),50)}}
+function enter(u){user=u;$('#who').textContent='👤 '+u.name+' · '+u.mobile;showLogin(false);render()}
+function doLogin(){
+ const name=$('#lu').value.trim().replace(/\s+/g,' '),raw=$('#lm').value.replace(/[\s\-]/g,''),m=raw.replace(/^(\+?91|0)(?=\d{10}$)/,''),e=$('#lerr');
+ const bad=!name||name.length<2?'Apna naam likhein (kam se kam 2 akshar).':!/^[6-9]\d{9}$/.test(m)?'Sahi 10 ank ka mobile number likhein (6, 7, 8 ya 9 se shuru).':'';
+ if(bad){e.textContent=bad;e.style.display='block';return}
+ const u={name,mobile:m};try{localStorage.setItem('da_user',JSON.stringify(u))}catch(x){}
+ enter(u);ban('')}
+function logout(){
+ clearInterval(demoT);demoT=null;clearInterval(undoT);$('#undo').innerHTML='';
+ try{if(rec&&listening)rec.abort()}catch(e){}
+ stopTalk();user=null;st={ph:'idle',p:null,fails:0};card('');ban('');$('#says').textContent='';$('#tx').textContent='';
+ try{localStorage.removeItem('da_user')}catch(e){}
+ $('#lu').value='';$('#lm').value='';showLogin(true)}
+$('#lgo').onclick=doLogin;
+$('#lu').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#lm').focus()}};
+$('#lm').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();doLogin()}};
+$('#lm').oninput=e=>{e.target.value=e.target.value.replace(/[^\d+\s\-]/g,'')};
+
+/* ---- Wiring: tap once to toggle, or press and hold ---- */
+const mic=$('#mic');
+mic.onpointerdown=e=>{e.preventDefault();if(demoT){clearInterval(demoT);demoT=null}t0=Date.now();if(listening){rec.stop();return}st.fails=0;blocked=0;listen()};
+mic.onpointerup=()=>{if(listening&&Date.now()-t0>700)rec.stop()};
+function setLang(k){L=k;try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('#lg .b').forEach(b=>b.classList.toggle('sel',b.dataset.k===k));setL(listening)}
+$('#lg').innerHTML=Object.entries(LANGS).map(([k,v])=>`<button class="b sm" data-k="${k}">${v}</button>`).join(' ');
+$('#lg').onclick=e=>{const k=e.target.dataset.k;if(k)setLang(k)};
+setLang('hing');render();
+let saved=null;try{saved=JSON.parse(localStorage.getItem('da_user')||'null')}catch(e){}
+if(saved&&saved.name&&/^[6-9]\d{9}$/.test(saved.mobile))enter(saved);else showLogin(true);
+if(!SR)ban('Is browser mein awaaz nahi chalti. Chrome use karein ya ▶ Demo dabayein.');
+</script></body></html>
